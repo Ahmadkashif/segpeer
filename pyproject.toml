@@ -1,0 +1,19 @@
+[project]
+name = "segpeer"
+version = "0.1.0"
+description = "Which futures brokers are cutting it close on customer money, from the CFTC's monthly reports."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+authors = [{ name = "Ahmad Kashif" }]
+dependencies = ["numpy>=2", "xlrd>=2"]  # xlrd reads the older .xls files
+
+[project.scripts]
+segpeer = "segpeer.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

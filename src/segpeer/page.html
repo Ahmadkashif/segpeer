@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>segpeer: spare money behind customer funds</title>
+<style>
+:root{--paper:#f1f6f2;--card:#fff;--ink:#14261d;--soft:#52655a;--rule:#cfdcd3;--main:#1c7a55;--band:#bfe0cf;--flag:#b0306a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 Charter,"Bitstream Charter","Sitka Text",Cambria,Georgia,serif}
+main{max-width:900px;margin:0 auto;padding:44px 20px 60px}
+h1{font-size:clamp(1.9rem,5.6vw,2.9rem);line-height:1.12;margin:0 0 14px;max-width:17em;font-weight:600}
+h2{font-size:1.35rem;margin:0 0 6px;font-weight:600}
+p{margin:0 0 12px;max-width:38em}
+.soft{color:var(--soft)}
+section{background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:22px 22px 18px;margin-top:26px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.pick button{font:inherit;font-size:.95rem;background:none;color:var(--ink);border:1px solid var(--soft);border-radius:3px;padding:8px 12px;min-height:44px;cursor:pointer;text-align:left}
+.pick button[aria-pressed=true]{background:var(--main);border-color:var(--main);color:#fff}
+.pick button:focus-visible{outline:3px solid var(--flag);outline-offset:2px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font:13px system-ui,sans-serif;fill:var(--soft)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font:14px system-ui,sans-serif;color:var(--soft);margin:8px 0 12px}
+.key i{display:inline-block;width:16px;height:10px;margin-right:6px;border-radius:2px}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--rule);font-weight:400}
+th:first-child,td:first-child{text-align:left}
+thead th{color:var(--soft);font-size:.9rem;vertical-align:bottom}
+tr.us td{font-weight:700;color:var(--main)}
+#say{min-height:3.2em}
+footer{margin-top:28px;font-size:.92rem;color:var(--soft)}
+</style>
+</head>
+<body>
+<main>
+<h1>How much spare money sits behind customers' funds?</h1>
+<p>US futures brokers must keep customers' money apart from their own, and top it up with some of their own as a cushion. The regulator publishes the totals every month. segpeer tracks each cushion, gives a range for next month and flags falls that are unusual for that broker.</p>
+
+<section>
+<h2 id="striphead"></h2>
+<p class="soft">Each dot is a broker. Further left means a thinner cushion above the legal minimum. A thin cushion is legal, and large brokers often run one.</p>
+<svg id="strip" role="img" aria-label="Cushions of all brokers in the newest month"></svg>
+</section>
+
+<section>
+<h2>Four brokers over five years</h2>
+<div class="pick" id="pick"></div>
+<svg id="line" role="img" aria-label="Cushion history with forecast range"></svg>
+<div class="key"><span><i style="background:var(--main)"></i>cushion</span><span><i style="background:var(--band)"></i>range forecast a month earlier</span><span id="flagkey"><i style="background:var(--flag);border-radius:50%;width:10px"></i>flagged fall</span></div>
+<p id="say" aria-live="polite"></p>
+</section>
+
+<section>
+<h2>Are the ranges honest?</h2>
+<p id="tested"></p>
+<div class="wrap"><table><thead><tr><th>Method</th><th>Inside the 90% range</th><th>Penalty, lower is better</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="soft" style="margin-top:12px">The penalty is the average pinball loss. It punishes ranges that miss and ranges that are too wide.</p>
+</section>
+
+<section>
+<h2>Do flagged falls last?</h2>
+<p id="falls"></p>
+<p id="target" class="soft"></p>
+</section>
+<footer>Data: Commodity Futures Trading Commission, monthly financial data for futures commission merchants. Month-end figures only. Fixed statistics, no language model. This does not say that any broker is unsafe, and it is not financial advice.</footer>
+</main>
+<script>
+const {shown,study}=__DATA__,$=id=>document.getElementById(id),pc=(v,d=1)=>(v*100).toFixed(d)+"%";
+const NS="http://www.w3.org/2000/svg",el=(p,n,a,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p.append(e);return e};
+const MON="Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" "),nice=m=>MON[+m.slice(5)-1]+" "+m.slice(0,4);
+let cur=0;
+function strip(){
+  const s=$("strip"),W=s.clientWidth||800,H=130;s.replaceChildren();s.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const v=shown.all_cushions.filter(x=>x>0),lo=Math.log(Math.min(...v)*.9),hi=Math.log(Math.max(...v)*1.1),X=c=>8+(Math.log(c)-lo)/(hi-lo)*(W-16),r=5,used=[];
+  $("striphead").textContent=`${v.length} brokers in ${nice(shown.month)}`;
+  let end=-99;for(const t of [.01,.02,.05,.1,.2,.5,1,2,5,10,50,100])if(Math.log(t)>=lo&&Math.log(t)<=hi){const x=X(t);el(s,"line",{x1:x,x2:x,y1:6,y2:H-24,stroke:"#cfdcd3"});if(x-end>48){el(s,"text",{x,y:H-6,"text-anchor":x<20?"start":x>W-20?"end":"middle"},pc(t,0));end=x}}
+  for(const c of v){const x=X(c);let k=0;while(used.some(u=>Math.hypot(u[0]-x,u[1]-k)<r*2+1))k=k>0?-k:-k+1;used.push([x,k]);
+    const d=el(s,"circle",{cx:x,cy:(H-24)/2+3+k,r,fill:"#1c7a55","fill-opacity":.8});el(d,"title",{},pc(c)+" above the minimum")}
+}
+function line(){
+  const h=shown.histories[cur],s=$("line"),W=s.clientWidth||800,H=300,L=52,R=10,B=26,T=12,n=h.cushion.length;s.replaceChildren();s.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const top=Math.max(...h.cushion,...h.high.filter(v=>v!=null))*1.05,X=i=>L+i/n*(W-L-R),Y=v=>T+(1-v/top)*(H-T-B);
+  const step=[.005,.01,.02,.05,.1,.2,.5,1,2,5].find(q=>top/q<=6)||10;
+  for(let v=0;v<=top;v+=step){el(s,"line",{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:"#cfdcd3"});el(s,"text",{x:L-8,y:Y(v)+4,"text-anchor":"end"},pc(v,step<.01?1:0))}
+  h.months.forEach((m,i)=>{if(m.endsWith("-01"))el(s,"text",{x:X(i),y:H-6,"text-anchor":"middle"},m.slice(0,4))});
+  const ok=h.low.map((v,i)=>i).filter(i=>h.low[i]!=null);
+  el(s,"path",{d:"M"+ok.map(i=>X(i)+","+Y(Math.max(h.low[i],0))).join("L")+"L"+ok.reverse().map(i=>X(i)+","+Y(h.high[i])).join("L")+"Z",fill:"#bfe0cf"});
+  el(s,"path",{d:"M"+h.cushion.map((v,i)=>X(i)+","+Y(v)).join("L"),fill:"none",stroke:"#1c7a55","stroke-width":2,"stroke-linejoin":"round"});
+  h.cushion.forEach((v,i)=>{const c=el(s,"rect",{x:X(i)-W/n/2,y:T,width:W/n,height:H-T-B,fill:"transparent"});el(c,"title",{},`${nice(h.months[i])}: ${pc(v)}`)});
+  const f=h.flag;let say=`${h.firm} held ${pc(h.cushion[n-1])} more than it owed US futures customers in ${nice(h.months[n-1])}. Range for the month after: ${pc(h.low[n])} to ${pc(h.high[n])}.`;
+  if(f){const i=h.months.indexOf(f.month);el(s,"circle",{cx:X(i),cy:Y(f.after),r:6,fill:"#b0306a",stroke:"#fff","stroke-width":2});
+    say=`In ${nice(f.month)} the cushion went from ${pc(f.before)} to ${pc(f.after)}, when ${pc(f.usual)} was usual. A fall this unusual was seen in ${f.chance<.01?"fewer than 1":Math.ceil(f.chance*100)} in 100 earlier forecasts. ${f.many_brokers?"Many other brokers fell in the same month":"Most other brokers held steady that month"}, and ${f.cause}. `+say}
+  $("say").textContent=say;$("flagkey").hidden=!f;
+  [...$("pick").children].forEach((b,i)=>b.setAttribute("aria-pressed",i===cur));
+}
+shown.histories.forEach((h,i)=>{const b=document.createElement("button");b.type="button";b.textContent=h.label[0].toUpperCase()+h.label.slice(1);b.onclick=()=>{cur=i;line()};$("pick").append(b)});
+cur=Math.max(0,shown.histories.findIndex(h=>h.flag));
+const a=study.ranges.all,names={"segpeer":"segpeer","last month plus or minus":"Last month, plus or minus a fixed margin","own last two years":"The broker's own last two years"};
+$("tested").textContent=`We replayed ${study.test_from} to ${study.months[1]} month by month: ${a.forecasts.toLocaleString("en")} forecasts over three kinds of customer money. Each used earlier months only.`;
+for(const k in names){const r=$("rows").insertRow();if(k==="segpeer")r.className="us";[names[k],pc(a[k].inside_90),a[k].penalty.toFixed(2)].forEach(t=>r.insertCell().textContent=t)}
+const d=study.drops,g=d["segpeer"],b=d["largest percentage falls"],c=d["largest falls, spikes left out"];
+$("falls").textContent=`segpeer flagged ${g.flags} falls in ${d.firm_months.toLocaleString("en")} broker-months. Three months later ${pc(g.stayed_down,0)} were still down. For the same number of largest percentage falls it was ${pc(b.stayed_down,0)}, or ${pc(c.stayed_down,0)} after leaving out returns from one-month spikes, which segpeer also does.`;
+const m=Object.values(study.month_end_reports),sum=k=>m.reduce((t,v)=>t+v[k],0);
+$("target").textContent=`Month-end reports almost never show trouble by themselves: ${sum("below_minimum")} of ${sum("reports").toLocaleString("en")} were under the legal minimum and ${sum("below_target")} under the broker's own target. So a flag is a change to ask about, not a shortfall.`;
+strip();line();addEventListener("resize",()=>{strip();line()});
+</script>
+</body>
+</html>

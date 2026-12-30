@@ -1,0 +1,133 @@
+{
+ "months": [
+  "2010-12",
+  "2026-10"
+ ],
+ "test_from": "2019-01",
+ "firms": 219,
+ "skipped": {
+  "numbers do not add up": 0
+ },
+ "ranges": {
+  "futures": {
+   "forecasts": 4491,
+   "segpeer": {
+    "penalty": 0.667,
+    "low_end_penalty": 0.2889,
+    "inside_90": 0.8862,
+    "below_low_end": 0.0599
+   },
+   "last month plus or minus": {
+    "penalty": 0.8049,
+    "low_end_penalty": 0.5482,
+    "inside_90": 0.9018,
+    "below_low_end": 0.0523
+   },
+   "own last two years": {
+    "penalty": 1.139,
+    "low_end_penalty": 0.4197,
+    "inside_90": 0.676,
+    "below_low_end": 0.1841
+   }
+  },
+  "foreign": {
+   "forecasts": 3166,
+   "segpeer": {
+    "penalty": 1.2788,
+    "low_end_penalty": 0.5879,
+    "inside_90": 0.8904,
+    "below_low_end": 0.0556
+   },
+   "last month plus or minus": {
+    "penalty": 1.4947,
+    "low_end_penalty": 1.0006,
+    "inside_90": 0.9431,
+    "below_low_end": 0.0294
+   },
+   "own last two years": {
+    "penalty": 2.4259,
+    "low_end_penalty": 0.7869,
+    "inside_90": 0.7145,
+    "below_low_end": 0.1567
+   }
+  },
+  "swaps": {
+   "forecasts": 1304,
+   "segpeer": {
+    "penalty": 1.0587,
+    "low_end_penalty": 0.5005,
+    "inside_90": 0.8696,
+    "below_low_end": 0.0652
+   },
+   "last month plus or minus": {
+    "penalty": 1.2712,
+    "low_end_penalty": 0.9958,
+    "inside_90": 0.9571,
+    "below_low_end": 0.0199
+   },
+   "own last two years": {
+    "penalty": 1.7892,
+    "low_end_penalty": 0.6362,
+    "inside_90": 0.6871,
+    "below_low_end": 0.2209
+   }
+  },
+  "all": {
+   "forecasts": 8961,
+   "segpeer": {
+    "penalty": 0.9402,
+    "low_end_penalty": 0.4253,
+    "inside_90": 0.8853,
+    "below_low_end": 0.0591
+   },
+   "last month plus or minus": {
+    "penalty": 1.1165,
+    "low_end_penalty": 0.7732,
+    "inside_90": 0.9245,
+    "below_low_end": 0.0395
+   },
+   "own last two years": {
+    "penalty": 1.6883,
+    "low_end_penalty": 0.5809,
+    "inside_90": 0.6912,
+    "below_low_end": 0.1798
+   }
+  }
+ },
+ "drops": {
+  "firm_months": 8961,
+  "with_many_brokers_falling": 35,
+  "segpeer": {
+   "flags": 133,
+   "could_check": 124,
+   "stayed_down": 0.629
+  },
+  "largest percentage falls": {
+   "flags": 133,
+   "could_check": 128,
+   "stayed_down": 0.4297
+  },
+  "largest falls, spikes left out": {
+   "flags": 133,
+   "could_check": 124,
+   "stayed_down": 0.5403
+  }
+ },
+ "month_end_reports": {
+  "futures": {
+   "reports": 4615,
+   "below_target": 5,
+   "below_minimum": 1
+  },
+  "foreign": {
+   "reports": 3227,
+   "below_target": 1,
+   "below_minimum": 0
+  },
+  "swaps": {
+   "reports": 1383,
+   "below_target": 0,
+   "below_minimum": 0
+  }
+ }
+}
